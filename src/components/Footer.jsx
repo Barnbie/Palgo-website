@@ -1,98 +1,56 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import Logo from './Logo';
+import { Reveal } from '../hooks/motion';
+
+const COLS = [
+  ['Product', [['How it works', '/#how-it-works'], ['Features', '/#features'], ['FAQ', '/#faq'], ['Become a Runner', '/#for-runners']]],
+  ['Company', [['About us', '/#about'], ['Contact', '/#contact']]],
+  ['Legal', [['Privacy policy', '/privacy-policy'], ['Terms of service', '/terms-of-service'], ['Cookie policy', '/cookie-policy']]],
+];
 
 export default function Footer() {
-  const navigate = useNavigate();
   const year = new Date().getFullYear();
-
-  const handleNav = (href) => {
-    if (href.startsWith('/#')) {
-      navigate('/');
-      setTimeout(() => {
-        const id = href.replace('/#', '');
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    } else {
-      navigate(href);
-      window.scrollTo(0, 0);
-    }
-  };
-
-  const colTitle = { color: '#fff', fontSize: 13, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', marginBottom: 16 };
-  const colLink = {
-    display: 'block', color: 'var(--footer-text)', fontSize: 14,
-    marginBottom: 12, background: 'none', border: 'none', cursor: 'pointer',
-    fontFamily: 'inherit', textAlign: 'left', padding: 0, transition: 'color .2s',
-  };
-
   return (
-    <footer style={{ background: 'var(--footer-bg)', padding: '56px 24px 0' }}>
-      <div style={{
-        maxWidth: 1120, margin: '0 auto',
-        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-        gap: 48, paddingBottom: 48,
-      }}>
-        {/* Brand */}
-        <div>
-          <button onClick={() => handleNav('/')} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', cursor: 'pointer', marginBottom: 14 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 9, background: 'linear-gradient(135deg,#1A56DB,#16A34A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ color: '#fff', fontWeight: 800, fontSize: 15 }}>P</span>
-            </div>
-            <span style={{ color: '#fff', fontWeight: 800, fontSize: 18, letterSpacing: '-.5px' }}>Palgo</span>
-          </button>
-          <p style={{ color: 'var(--footer-text)', fontSize: 14, lineHeight: 1.7, maxWidth: 220 }}>
-            Your personal errand network. Request help on your terms, any time, anywhere.
-          </p>
-        </div>
-
-        {/* Product */}
-        <div>
-          <p style={colTitle}>Product</p>
-          {[['How it works','/#how-it-works'],['Features','/#features'],['FAQ','/#faq'],['Become a Runner','/#for-runners']].map(([label, href]) => (
-            <button key={label} onClick={() => handleNav(href)} style={colLink}
-              onMouseEnter={e => e.currentTarget.style.color = 'var(--blue)'}
-              onMouseLeave={e => e.currentTarget.style.color = 'var(--footer-text)'}
-            >{label}</button>
-          ))}
-        </div>
-
-        {/* Company */}
-        <div>
-          <p style={colTitle}>Company</p>
-          {[['About us','/#about'],['Contact','/#contact']].map(([label, href]) => (
-            <button key={label} onClick={() => handleNav(href)} style={colLink}
-              onMouseEnter={e => e.currentTarget.style.color = 'var(--blue)'}
-              onMouseLeave={e => e.currentTarget.style.color = 'var(--footer-text)'}
-            >{label}</button>
-          ))}
-        </div>
-
-        {/* Legal */}
-        <div>
-          <p style={colTitle}>Legal</p>
-          {[['Privacy policy','/privacy-policy'],['Terms of service','/terms-of-service'],['Cookie policy','/cookie-policy']].map(([label, href]) => (
-            <button key={label} onClick={() => handleNav(href)} style={colLink}
-              onMouseEnter={e => e.currentTarget.style.color = 'var(--blue)'}
-              onMouseLeave={e => e.currentTarget.style.color = 'var(--footer-text)'}
-            >{label}</button>
-          ))}
+    <footer className="footer">
+      <div className="footer-road" aria-hidden="true">
+        <svg viewBox="0 0 1200 96" preserveAspectRatio="none">
+          <line x1="0" y1="82" x2="1200" y2="82" stroke="rgba(255,255,255,.22)" strokeWidth="2" strokeDasharray="14 12" />
+        </svg>
+        <div className="walker">
+          <svg viewBox="0 0 40 64" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <g className="w-leg b"><line x1="20" y1="37" x2="20" y2="61" stroke="#9FB4E8" strokeWidth="5" /></g>
+            <g className="w-arm free"><line x1="20" y1="21" x2="20" y2="38" stroke="#9FB4E8" strokeWidth="4.5" /></g>
+            <g className="w-body">
+              <line x1="20" y1="17" x2="20" y2="38" stroke="#fff" strokeWidth="8" />
+              <circle cx="20" cy="9" r="6" fill="#fff" />
+              <path d="M14 7.5c1-4.5 11-4.5 12 0z" fill="#10B981" />
+            </g>
+            <g className="w-leg a"><line x1="20" y1="37" x2="20" y2="61" stroke="#fff" strokeWidth="5" /></g>
+            <g className="w-arm"><line x1="20" y1="21" x2="28" y2="35" stroke="#fff" strokeWidth="4.5" /></g>
+            <g className="w-bag">
+              <path d="M24.5 36.5c0-6 7-6 7 0" stroke="#fff" strokeWidth="1.6" />
+              <rect x="21" y="36" width="14" height="15" rx="3" fill="#10B981" />
+              <rect x="21" y="36" width="14" height="4" rx="2" fill="#34D399" />
+            </g>
+          </svg>
         </div>
       </div>
-
-      {/* Bottom bar */}
-      <div style={{
-        maxWidth: 1120, margin: '0 auto',
-        borderTop: '1px solid rgba(255,255,255,.07)',
-        padding: '20px 0',
-        display: 'flex', flexWrap: 'wrap',
-        justifyContent: 'space-between', alignItems: 'center', gap: 12,
-      }}>
-        <p style={{ color: 'var(--footer-text)', fontSize: 13 }}>
-          © {year} Palgo. All rights reserved.
-        </p>
-        <p style={{ color: 'var(--footer-text)', fontSize: 13 }}>
-          Developed by <span style={{ color: '#94A3B8', fontWeight: 600 }}>Lumie Web Studios</span>
-        </p>
+      <Reveal className="footer-in">
+        <div className="footer-brand">
+          <Link to="/"><Logo light variant="Footer" /></Link>
+          <p>Your personal errand network. Request help on your terms, any time, anywhere.</p>
+        </div>
+        {COLS.map(([t, items]) => (
+          <div key={t}>
+            <h4>{t}</h4>
+            {items.map(([l, h]) => <Link key={l} to={h}>{l}</Link>)}
+          </div>
+        ))}
+      </Reveal>
+      <div className="footer-bar">
+        <p>© {year} Palgo. All rights reserved.</p>
+        <p>Developed by <b>Lumie Web Studios</b></p>
       </div>
     </footer>
   );
