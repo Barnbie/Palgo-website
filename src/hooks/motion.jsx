@@ -41,7 +41,7 @@ export function Reveal({ children, variant = 'up', delay = 0, as: Tag = 'div', c
 }
 
 /* Headline that reveals word by word */
-export function SplitWords({ text, className = '', delay = 0, step = 55, as: Tag = 'h2', children }) {
+export function SplitWords({ text, className = '', delay = 0, step = 55, as: Tag = 'h2', breaks = [], children }) {
   const [ref, inView] = useInView({ threshold: 0.3 });
   const words = text.split(' ');
   return (
@@ -52,6 +52,7 @@ export function SplitWords({ text, className = '', delay = 0, step = 55, as: Tag
             <span style={{ transitionDelay: `${delay + i * step}ms` }}>{w}</span>
           </span>
           {' '}
+          {breaks.includes(i) && <span className="brk" aria-hidden="true" />}
         </React.Fragment>
       ))}
       {children}

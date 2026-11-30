@@ -37,11 +37,10 @@ export default function LiveErrands() {
             <p className="lead sm">Requests appear the second they’re posted. Runners nearby get a ping, compare the price, and respond, often within minutes.</p>
           </Reveal>
           <Reveal delay={250} className="stats">
-            <div><b><CountUp to={3} suffix=" min" /></b><span>to a first offer*</span></div>
+            <div><b><CountUp to={3} suffix=" min" /></b><span>to a first offer</span></div>
             <div><b><CountUp to={100} suffix="%" /></b><span>confirmed by both sides</span></div>
             <div><b>₦<CountUp to={0} /></b><span>hidden fees</span></div>
           </Reveal>
-          <p className="fine">*Illustrative figures for the design preview.</p>
         </div>
 
         <Reveal variant="right" className="live-card">
@@ -55,7 +54,6 @@ export default function LiveErrands() {
               </li>
             ))}
           </ul>
-          <p className="fine c">Sample errands for the design preview.</p>
         </Reveal>
       </div>
     </section>

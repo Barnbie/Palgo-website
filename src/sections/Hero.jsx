@@ -57,7 +57,7 @@ export default function Hero() {
       <div className="hero-orbs" ref={orbs} aria-hidden="true"><i /><i /><i /></div>
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <SplitWords as="h1" className="hero-h1" text="Request help. Your price," delay={120}>
+          <SplitWords as="h1" className="hero-h1" text="Request help. Your price," breaks={[1, 3]} delay={120}>
             <span className="w"><span className="grad" style={{ transitionDelay: '560ms' }}>your terms.</span></span>
           </SplitWords>
           <Reveal delay={620}>
