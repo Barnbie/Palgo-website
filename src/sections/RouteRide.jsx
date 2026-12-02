@@ -12,44 +12,91 @@ const STEPS = [
   { at: 1,    time: '09:40', title: 'Ada’s door', text: 'All done. Both confirm and payment is released to Tunde’s wallet.', who: 'A', place: 'Done' },
 ];
 
+const VB_W = 360, VB_H = 620, BIKE_BOX = 380;   // bike overlay is a 380 x 380 box centred on the bike
+
 export default function RouteRide() {
   const sec = useRef(null);
+  const stage = useRef(null);
   const road = useRef(null);
-  const trail = useRef(null);   // <g> holding the glowing + crisp trail lines
+  const trailA = useRef(null);
+  const trailB = useRef(null);
   const bike = useRef(null);
   const [step, setStep] = useState(0);
   const [pts, setPts] = useState([]);
-  const [len, setLen] = useState(0);
-  const lenRef = useRef(0);
-  const stepRef = useRef(0);
 
-  /* measure the road once */
-  useEffect(() => {
-    const p = road.current; if (!p) return;
-    const L = p.getTotalLength();
-    lenRef.current = L; setLen(L);
-    setPts(STEPS.map(s => { const q = p.getPointAtLength(L * s.at); return { x: q.x, y: q.y }; }));
-    place(0);
-  }, []); // eslint-disable-line
+  const S = useRef({
+    table: null,        // sampled road: x, y, angle
+    len: 0,
+    target: 0,          // where the scroll says the bike should be
+    cur: 0,             // where the bike is drawn (eased toward target)
+    raf: 0, last: 0,
+    scale: 1, ox: 0, oy: 0,
+    step: 0,
+  });
 
-  const place = (prog) => {
-    const p = road.current, L = lenRef.current; if (!p || !L) return;
-    const d = L * prog;
-    const a = p.getPointAtLength(Math.max(0, d - 2));
-    const b = p.getPointAtLength(Math.min(L, d + 2));
-    const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-    const c = p.getPointAtLength(d);
-    if (bike.current) bike.current.setAttribute('transform', `translate(${c.x} ${c.y}) rotate(${ang})`);
-    if (trail.current) trail.current.querySelectorAll('path').forEach(t => {
-      t.style.strokeDasharray = L; t.style.strokeDashoffset = L * (1 - prog);
-    });
+  /* draw the bike + trail at progress p (0..1). Only transforms and one dash offset are touched. */
+  const draw = (p) => {
+    const st = S.current, T = st.table; if (!T) return;
+    const f = p * (T.n - 1), i = Math.min(T.n - 2, Math.floor(f)), k = f - i;
+    const x = T.x[i] + (T.x[i + 1] - T.x[i]) * k;
+    const y = T.y[i] + (T.y[i + 1] - T.y[i]) * k;
+    const a = T.a[i] + (T.a[i + 1] - T.a[i]) * k;
+    const half = (BIKE_BOX / 2) * st.scale;
+    if (bike.current) bike.current.style.transform =
+      `translate3d(${(st.ox + x * st.scale - half).toFixed(2)}px, ${(st.oy + y * st.scale - half).toFixed(2)}px, 0) rotate(${a.toFixed(2)}deg)`;
+    const off = String(st.len * (1 - p));
+    if (trailA.current) trailA.current.style.strokeDashoffset = off;
+    if (trailB.current) trailB.current.style.strokeDashoffset = off;
+    const s2 = p >= 0.97 ? 2 : p >= 0.48 ? 1 : 0;
+    if (s2 !== st.step) { st.step = s2; setStep(s2); }
   };
 
+  /* ease the drawn position toward the scroll position, frame-rate independent */
+  const loop = (t) => {
+    const st = S.current;
+    const dt = Math.min(0.05, (t - (st.last || t)) / 1000); st.last = t;
+    const k = 1 - Math.exp(-dt / 0.11);
+    st.cur += (st.target - st.cur) * k;
+    if (Math.abs(st.target - st.cur) < 0.0003) st.cur = st.target;
+    draw(st.cur);
+    if (st.cur !== st.target) st.raf = requestAnimationFrame(loop); else { st.raf = 0; st.last = 0; }
+  };
+  const kick = () => { const st = S.current; if (!st.raf) st.raf = requestAnimationFrame(loop); };
+
+  /* measure: sample the road once, and keep the overlay aligned with the SVG's fitted box */
+  useEffect(() => {
+    const p = road.current, box = stage.current; if (!p || !box) return;
+    const L = p.getTotalLength(), N = 900;
+    const x = new Float32Array(N), y = new Float32Array(N), a = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const d = (L * i) / (N - 1);
+      const q = p.getPointAtLength(d);
+      const q0 = p.getPointAtLength(Math.max(0, d - 6)), q1 = p.getPointAtLength(Math.min(L, d + 6));
+      x[i] = q.x; y[i] = q.y; a[i] = Math.atan2(q1.y - q0.y, q1.x - q0.x) * 180 / Math.PI;
+    }
+    for (let i = 1; i < N; i++) { while (a[i] - a[i - 1] > 180) a[i] -= 360; while (a[i] - a[i - 1] < -180) a[i] += 360; }
+    const st = S.current; st.table = { x, y, a, n: N }; st.len = L;
+    p.style.strokeDasharray = ''; 
+    [trailA.current, trailB.current].forEach(t => { if (t) { t.style.strokeDasharray = String(L); t.style.strokeDashoffset = String(L); } });
+    setPts(STEPS.map(s => { const f = s.at * (N - 1), i = Math.min(N - 2, Math.floor(f)); return { x: x[i], y: y[i] }; }));
+
+    const fit = () => {
+      const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+      const sc = Math.min(w / VB_W, h / VB_H);
+      st.scale = sc; st.ox = (w - VB_W * sc) / 2; st.oy = (h - VB_H * sc) / 2;
+      if (bike.current) { bike.current.style.width = bike.current.style.height = `${BIKE_BOX * sc}px`; }
+      draw(st.cur);
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(box);
+    return () => { ro.disconnect(); cancelAnimationFrame(st.raf); st.raf = 0; };
+  }, []); // eslint-disable-line
+
   useScrollProgress(sec, (raw) => {
+    const st = S.current;
     const prog = reducedMotion() ? 1 : Math.min(1, Math.max(0, (raw - 0.06) / 0.86));
-    place(prog);
-    const s = prog >= 0.97 ? 2 : prog >= 0.48 ? 1 : 0;
-    if (s !== stepRef.current) { stepRef.current = s; setStep(s); }
+    st.target = prog;
+    if (reducedMotion()) { st.cur = prog; draw(prog); } else kick();
   });
 
   const cur = STEPS[step];
@@ -77,21 +124,18 @@ export default function RouteRide() {
           </div>
 
           <div className="ride-map">
+            <div className="ride-stage" ref={stage}>
             <svg viewBox="0 0 360 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A runner on a bicycle riding along a winding road">
               <defs>
-                <linearGradient id="beam" x1="0" x2="1">
-                  <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
-                </linearGradient>
-                <filter id="gl"><feGaussianBlur stdDeviation="3.5" /></filter>
               </defs>
               {/* road */}
               <path d={ROAD} stroke="rgba(120,160,255,.22)" strokeWidth="46" fill="none" strokeLinecap="round" />
               <path d={ROAD} stroke="#07185f" strokeWidth="38" fill="none" strokeLinecap="round" />
               <path ref={road} d={ROAD} stroke="rgba(255,255,255,.5)" strokeWidth="2" strokeDasharray="10 12" fill="none" />
               {/* progress trail */}
-              <g ref={trail}>
-                <path d={ROAD} stroke="#10B981" strokeWidth="9" fill="none" strokeLinecap="round" filter="url(#gl)" opacity=".85" />
-                <path d={ROAD} stroke="#86efac" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <g>
+                <path ref={trailA} d={ROAD} stroke="rgba(16,185,129,.38)" strokeWidth="14" fill="none" strokeLinecap="round" />
+                <path ref={trailB} d={ROAD} stroke="#86efac" strokeWidth="4" fill="none" strokeLinecap="round" />
               </g>
 
               {/* stops */}
@@ -106,12 +150,20 @@ export default function RouteRide() {
                 </g>
               ))}
 
-              {/* bike */}
-              <g ref={bike}>
+            </svg>
+            {/* bike: its own compositor layer, moved with transforms only */}
+            <div className="ride-bike" ref={bike} aria-hidden="true">
+              <svg viewBox="-190 -190 380 380" width="100%" height="100%">
+                <defs>
+                  <linearGradient id="beam" x1="0" x2="1">
+                    <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
                 <path d="M46 0 L170 -46 L170 46 Z" fill="url(#beam)" />
                 <BicycleTop scale={1.9} />
-              </g>
-            </svg>
+              </svg>
+            </div>
+            </div>
           </div>
         </div>
       </div>

@@ -338,7 +338,7 @@ i.g { background:var(--fg); box-shadow:0 .2em .45em rgba(16,185,129,.4); } i.bl 
 .ride-grid { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 30px; padding-bottom: 24px; }
 .ride-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
 .ride-copy .h2 { max-width: 480px; }
-.step-card { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 18px; background: rgba(255,255,255,.12); backdrop-filter: blur(8px); max-width: 440px; animation: cardIn .55s var(--ease) both; }
+.step-card { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 18px; background: rgba(255,255,255,.14); max-width: 440px; animation: cardIn .55s var(--ease) both; }
 .step-card b { font-size: 16.5px; font-weight: 700; display: block; margin-bottom: 3px; }
 .step-card p { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.75); }
 .step-dots { display: flex; align-items: center; gap: 8px; }
@@ -346,11 +346,14 @@ i.g { background:var(--fg); box-shadow:0 .2em .45em rgba(16,185,129,.4); } i.bl 
 .step-dots i.on { background: #10B981; box-shadow: 0 0 18px rgba(16,185,129,.6); transform: scale(1.06); }
 .step-dots span { margin-left: 8px; font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,.75); }
 .ride-map { height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.ride-map svg { height: 100%; max-height: 760px; width: 100%; overflow: visible; }
+.ride-stage { position: relative; height: 100%; max-height: 760px; width: 100%; }
+.ride-stage > svg { position: absolute; inset: 0; height: 100%; width: 100%; overflow: visible; }
+.ride-bike { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; transform: translate3d(-999px,0,0); }
+.ride-bike svg { display: block; overflow: visible; }
 .stop .core { fill: #14307f; stroke: rgba(255,255,255,.55); stroke-width: 2; transition: fill .4s, stroke .4s; }
 .stop .halo { fill: rgba(16,185,129,0); transition: fill .4s; }
 .stop.on .core { fill: #10B981; stroke: #fff; }
-.stop.on .halo { fill: rgba(16,185,129,.28); animation: haloPulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.stop.on .halo { fill: rgba(16,185,129,.28); transform-box: fill-box; transform-origin: center; }
 .stop-t { fill: #E3ECFF; font: 700 12px 'Bricolage Grotesque Variable', sans-serif; paint-order: stroke; stroke: #0A1F8C; stroke-width: 5px; stroke-linejoin: round; }
 
 /* ═══ HOW IT WORKS ═══ */
@@ -538,7 +541,7 @@ i.g { background:var(--fg); box-shadow:0 .2em .45em rgba(16,185,129,.4); } i.bl 
   .ride-copy .h2 { font-size: clamp(25px, 7vw, 34px); }
   .step-card { padding: 12px 16px; max-width: none; width: 100%; }
   .step-card p { font-size: 13px; }
-  .ride-map svg { max-height: none; }
+  .ride-stage { max-height: none; }
 
   .feat-grid { gap: 20px; }
   .feat-phone { order: -1; position: sticky; top: 68px; z-index: 5; background: linear-gradient(var(--bg) 82%, transparent); padding: 8px 0 18px; }
